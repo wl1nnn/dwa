@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Impact of AI on College Student Writing</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1410;
+    --paper: #f5f0e8;
+    --cream: #ede8dc;
+    --gold: #c8962a;
+    --red: #b53a2f;
+    --muted: #6b6355;
+    --rule: #c8bfae;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 64px 40px 56px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 27px,
+      rgba(255,255,255,0.04) 27px,
+      rgba(255,255,255,0.04) 28px
+    );
+  }
+  .hero-inner { max-width: 860px; margin: 0 auto; position: relative; }
+  .byline {
+    font-size: 11px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.6rem);
+    font-weight: 900;
+    line-height: 1.12;
+    margin-bottom: 24px;
+  }
+  .hero-thesis {
+    font-size: 15px;
+    line-height: 1.7;
+    color: rgba(245,240,232,.75);
+    max-width: 560px;
+    border-left: 2px solid var(--gold);
+    padding-left: 16px;
+  }
+
+  /* ── NAV CARDS ── */
+  .nav-section {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 48px 40px 0;
+  }
+  .section-label {
+    font-size: 10px;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .card {
+    background: white;
+    border: 1px solid var(--rule);
+    padding: 22px 20px;
+    cursor: pointer;
+    transition: all .2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .25s ease;
+  }
+  .card:hover { background: var(--cream); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.08); }
+  .card:hover::after { transform: scaleX(1); }
+  .card.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .card.active::after { transform: scaleX(1); background: var(--gold); }
+  .card-num {
+    font-size: 11px;
+    letter-spacing: .12em;
+    color: var(--gold);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .card.active .card-num { color: var(--gold); }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .card-arrow {
+    margin-top: 14px;
+    font-size: 18px;
+    color: var(--muted);
+    transition: transform .2s;
+  }
+  .card:hover .card-arrow { transform: translateX(4px); }
+  .card.active .card-arrow { color: var(--gold); }
+
+  /* ── CONTENT PANELS ── */
+  .content-area {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 40px 80px;
+  }
+  .panel { display: none; animation: fadeIn .35s ease; }
+  .panel.visible { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .panel-header {
+    border-top: 3px solid var(--ink);
+    padding-top: 28px;
+    margin-bottom: 32px;
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+  }
+  .panel-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+  }
+  .panel-tag {
+    font-size: 10px;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--cream);
+    padding: 4px 10px;
+    border: 1px solid var(--rule);
+  }
+
+  /* Stats panel */
+  .stats-row { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 36px; }
+  .stat-box {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 28px 24px;
+    flex: 1;
+    min-width: 160px;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    font-weight: 900;
+    color: var(--gold);
+    display: block;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .stat-label { font-size: 13px; line-height: 1.5; color: rgba(245,240,232,.75); }
+  .stat-source { font-size: 11px; margin-top: 4px; color: var(--gold); opacity: .7; }
+
+  /* Arguments panel */
+  .arg-item {
+    border: 1px solid var(--rule);
+    padding: 28px;
+    margin-bottom: 16px;
+    background: white;
+    transition: all .2s;
+  }
+  .arg-item:hover { border-color: var(--ink); }
+  .arg-num {
+    font-size: 11px; letter-spacing: .15em;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 8px;
+  }
+  .arg-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem; margin-bottom: 12px;
+  }
+  .arg-body { font-size: 14px; line-height: 1.75; color: var(--muted); }
+
+  /* Skills table */
+  .bloom-table { width: 100%; border-collapse: collapse; }
+  .bloom-table th {
+    background: var(--ink); color: var(--paper);
+    font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+    padding: 12px 16px; text-align: left; font-weight: 500;
+  }
+  .bloom-table td { padding: 14px 16px; font-size: 14px; border-bottom: 1px solid var(--rule); }
+  .bloom-table tr:last-child td { border-bottom: none; }
+  .bloom-table tr:hover td { background: var(--cream); }
+  .risk-badge {
+    display: inline-block; font-size: 11px; font-weight: 500;
+    padding: 3px 9px; letter-spacing: .08em;
+  }
+  .risk-high { background: #fde8e6; color: var(--red); }
+  .risk-med  { background: #fef3d8; color: #9a6500; }
+  .risk-low  { background: #e8f0e8; color: #3a6b3a; }
+  .blockquote {
+    border-left: 3px solid var(--gold);
+    padding: 16px 20px;
+    margin: 28px 0;
+    background: var(--cream);
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+  .blockquote cite { display: block; margin-top: 10px; font-size: 12px; font-style: normal; color: var(--muted); font-family: 'DM Sans', sans-serif; }
+
+  /* Dependency panel */
+  .dep-table { width: 100%; border-collapse: collapse; margin-bottom: 28px; }
+  .dep-table th {
+    background: var(--ink); color: var(--paper);
+    font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+    padding: 12px 16px; text-align: left; font-weight: 500;
+  }
+  .dep-table td { padding: 14px 16px; font-size: 14px; border-bottom: 1px solid var(--rule); }
+  .dep-table tr:last-child td { border-bottom: none; }
+  .dep-table tr:hover td { background: var(--cream); }
+  .ok   { color: #3a6b3a; font-weight: 500; }
+  .warn { color: #9a6500; font-weight: 500; }
+  .bad  { color: var(--red); font-weight: 500; }
+
+  /* Solutions panel */
+  .sol-item {
+    display: flex; gap: 20px; padding: 20px;
+    border-bottom: 1px solid var(--rule); align-items: flex-start;
+  }
+  .sol-item:last-child { border-bottom: none; }
+  .sol-icon { font-size: 1.4rem; width: 36px; text-align: center; flex-shrink: 0; padding-top: 2px; }
+  .sol-body h4 { font-family: 'Playfair Display', serif; font-size: 1rem; margin-bottom: 6px; }
+  .sol-body p  { font-size: 13px; line-height: 1.65; color: var(--muted); }
+  .sol-who     { font-size: 11px; color: var(--gold); margin-top: 6px; letter-spacing: .06em; }
+  .sol-tag {
+    display: inline-block; font-size: 10px; padding: 2px 8px;
+    border: 1px solid var(--rule); color: var(--muted); margin-top: 6px;
+  }
+  .sol-tag.best { border-color: var(--gold); color: var(--gold); background: #fef8ea; }
+
+  /* Takeaways */
+  .takeaway {
+    display: flex; gap: 16px; padding: 20px;
+    border-bottom: 1px solid var(--rule);
+    transition: background .15s;
+  }
+  .takeaway:hover { background: var(--cream); }
+  .takeaway:last-child { border-bottom: none; }
+  .tk-num { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--rule); font-weight: 900; flex-shrink: 0; line-height: 1; }
+  .tk-text { font-size: 14px; line-height: 1.75; padding-top: 4px; }
+
+  /* Sources */
+  .source-item {
+    padding: 16px 0; border-bottom: 1px solid var(--rule);
+    font-size: 13px; line-height: 1.7; color: var(--muted);
+  }
+  .source-item:last-child { border-bottom: none; }
+  .source-author { color: var(--ink); font-weight: 500; }
+
+  /* welcome */
+  .welcome {
+    text-align: center; padding: 60px 24px;
+    color: var(--muted); font-size: 15px; line-height: 1.8;
+  }
+  .welcome-arrow { font-size: 2rem; display: block; margin-bottom: 16px; opacity: .3; }
+
+  /* responsive */
+  @media (max-width: 600px) {
+    .hero, .nav-section, .content-area { padding-left: 20px; padding-right: 20px; }
+    .stats-row { flex-direction: column; }
+    .panel-header { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <p class="byline">Wen Hui Lin &nbsp;·&nbsp; ENGL 1012 &nbsp;·&nbsp; Spring 2026</p>
+    <h1>The Impact of AI on<br>College Student Writing</h1>
+    <p class="hero-thesis">While AI tools have made writing more polished for college students, the widespread use of AI poses a real risk to writing capabilities development.</p>
+  </div>
+</header>
+
+<section class="nav-section">
+  <p class="section-label">Explore the research</p>
+  <div class="cards-grid">
+    <div class="card" onclick="show('stats')" id="card-stats">
+      <div class="card-num">01</div>
+      <div class="card-title">Key Statistics</div>
+      <div class="card-arrow">→</div>
+    </div>
+    <div class="card" onclick="show('args')" id="card-args">
+      <div class="card-num">02</div>
+      <div class="card-title">3 Main Arguments</div>
+      <div class="card-arrow">→</div>
+    </div>
+    <div class="card" onclick="show('skills')" id="card-skills">
+      <div class="card-num">03</div>
+      <div class="card-title">Skills at Risk</div>
+      <div class="card-arrow">→</div>
+    </div>
+    <div class="card" onclick="show('dependency')" id="card-dependency">
+      <div class="card-num">04</div>
+      <div class="card-title">The Dependency Problem</div>
+      <div class="card-arrow">→</div>
+    </div>
+    <div class="card" onclick="show('solutions')" id="card-solutions">
+      <div class="card-num">05</div>
+      <div class="card-title">Solutions</div>
+      <div class="card-arrow">→</div>
+    </div>
+    <div class="card" onclick="show('takeaways')" id="card-takeaways">
+      <div class="card-num">06</div>
+      <div class="card-title">Key Takeaways</div>
+      <div class="card-arrow">→</div>
+    </div>
+    <div class="card" onclick="show('sources')" id="card-sources">
+      <div class="card-num">07</div>
+      <div class="card-title">Works Cited</div>
+      <div class="card-arrow">→</div>
+    </div>
+  </div>
+</section>
+
+<div class="content-area">
+
+  <!-- Welcome -->
+  <div id="panel-welcome" class="panel visible">
+    <div class="welcome">
+      <span class="welcome-arrow">↑</span>
+      Click any category above to explore the research.
+    </div>
+  </div>
+
+  <!-- 01 Stats -->
+  <div id="panel-stats" class="panel">
+    <div class="panel-header">
+      <h2>Key Statistics</h2>
+      <span class="panel-tag">Data</span>
+    </div>
+    <div class="stats-row">
+      <div class="stat-box">
+        <span class="stat-num">~90%</span>
+        <div class="stat-label">of college students use some form of AI today</div>
+        <div class="stat-source">Wiley Survey, 2024</div>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num">72%</span>
+        <div class="stat-label">of students used AI in 2021 — before ChatGPT</div>
+        <div class="stat-source">Wiley Survey, 2024</div>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num">96%</span>
+        <div class="stat-label">of students used AI by 2024</div>
+        <div class="stat-source">Wiley Survey, 2024</div>
+      </div>
+    </div>
+    <p style="font-size:14px;line-height:1.8;color:var(--muted);">
+      In just three years, AI adoption among college students jumped from 72% to 96% — nearly universal. This rapid shift has outpaced institutions' ability to respond, leaving educators scrambling to understand what it means for how students actually learn to write and think.
+    </p>
+  </div>
+
+  <!-- 02 Arguments -->
+  <div id="panel-args" class="panel">
+    <div class="panel-header">
+      <h2>3 Main Arguments</h2>
+      <span class="panel-tag">Analysis</span>
+    </div>
+    <div class="arg-item">
+      <div class="arg-num">Argument 01</div>
+      <div class="arg-title">AI is eroding cognitive skills</div>
+      <div class="arg-body">AI produces writing that looks good on the surface but skips the deep thinking that makes students better writers. Research shows AI writing is "polished but shallow." When students stop drafting and revising, they stop developing their analytical skills.</div>
+    </div>
+    <div class="arg-item">
+      <div class="arg-num">Argument 02</div>
+      <div class="arg-title">Dependency matters more than frequency</div>
+      <div class="arg-body">It's not how often you use AI — it's how dependent you are on it. A student who uses AI to brainstorm is in a very different situation than one who uses AI to write every sentence. The research shows only one of these actually leads to cognitive decline.</div>
+    </div>
+    <div class="arg-item">
+      <div class="arg-num">Argument 03</div>
+      <div class="arg-title">Writing instruction needs to change</div>
+      <div class="arg-body">The way colleges teach writing was designed for a world without AI. That world doesn't exist anymore. Educators need to rethink what they assign and how they teach — not by banning AI, but by integrating it thoughtfully.</div>
+    </div>
+  </div>
+
+  <!-- 03 Skills -->
+  <div id="panel-skills" class="panel">
+    <div class="panel-header">
+      <h2>Skills at Risk</h2>
+      <span class="panel-tag">Bloom's Taxonomy</span>
+    </div>
+    <p style="font-size:14px;line-height:1.8;color:var(--muted);margin-bottom:24px;">According to Gonsalves (2024), the three highest-level cognitive skills in Bloom's Taxonomy are the ones most threatened by AI use.</p>
+    <table class="bloom-table">
+      <thead>
+        <tr>
+          <th>Level</th>
+          <th>Skill</th>
+          <th>Risk Level</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>6 — Highest</strong></td>
+          <td>Creation</td>
+          <td><span class="risk-badge risk-high">High Risk</span></td>
+        </tr>
+        <tr>
+          <td><strong>5</strong></td>
+          <td>Evaluation</td>
+          <td><span class="risk-badge risk-high">High Risk</span></td>
+        </tr>
+        <tr>
+          <td><strong>4</strong></td>
+          <td>Synthesis / Analysis</td>
+          <td><span class="risk-badge risk-high">High Risk</span></td>
+        </tr>
+        <tr>
+          <td><strong>3</strong></td>
+          <td>Application</td>
+          <td><span class="risk-badge risk-med">Some Risk</span></td>
+        </tr>
+        <tr>
+          <td><strong>2</strong></td>
+          <td>Understanding</td>
+          <td><span class="risk-badge risk-low">Lower Risk</span></td>
+        </tr>
+        <tr>
+          <td><strong>1 — Lowest</strong></td>
+          <td>Remembering</td>
+          <td><span class="risk-badge risk-low">Lower Risk</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="blockquote">
+      "Easy access to AI may lead to superficial learning and hinder the development of independent analytical skills."
+      <cite>— Gonsalves (2024)</cite>
+    </div>
+  </div>
+
+  <!-- 04 Dependency -->
+  <div id="panel-dependency" class="panel">
+    <div class="panel-header">
+      <h2>The Dependency Problem</h2>
+      <span class="panel-tag">Research Finding</span>
+    </div>
+    <p style="font-size:14px;line-height:1.8;color:var(--muted);margin-bottom:24px;">Not all AI use is the same. Alibraheim et al. (2024) found that what matters is <em>how dependent</em> a student is on AI, not how often they use it.</p>
+    <table class="dep-table">
+      <thead>
+        <tr><th>How You Use AI</th><th>Effect on Learning</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Brainstorming ideas</td><td class="ok">✓ Probably fine</td></tr>
+        <tr><td>Getting feedback on your draft</td><td class="ok">✓ Can actually help (especially ESL students)</td></tr>
+        <tr><td>Understanding a difficult concept</td><td class="warn">~ Depends on how you engage with it</td></tr>
+        <tr><td>Writing full paragraphs or essays</td><td class="bad">✗ Harmful — replaces your own thinking</td></tr>
+      </tbody>
+    </table>
+    <div class="blockquote">
+      "AI tools may cause students to address surface-level concerns without thoroughly interacting with the information."
+      <cite>— Aljuaid (2024)</cite>
+    </div>
+    <p style="font-size:14px;line-height:1.8;color:var(--muted);">There's also a <strong>confidence problem</strong> that isn't talked about enough. If students always rely on AI for polished writing, they might stop believing they can write on their own. This could lead to something called <em>learned helplessness</em>.</p>
+  </div>
+
+  <!-- 05 Solutions -->
+  <div id="panel-solutions" class="panel">
+    <div class="panel-header">
+      <h2>Solutions</h2>
+      <span class="panel-tag">Education Policy</span>
+    </div>
+    <p style="font-size:14px;line-height:1.8;color:var(--muted);margin-bottom:24px;">Researchers have different opinions. The best approach is a middle path — don't ban AI, but don't let it take over either.</p>
+    <div style="border: 1px solid var(--rule); background: white;">
+      <div class="sol-item">
+        <div class="sol-icon">🚫</div>
+        <div class="sol-body">
+          <h4>Ban AI completely</h4>
+          <p>Probably not realistic or enforceable in today's environment.</p>
+          <div class="sol-who">Suggested by: Some educators</div>
+          <span class="sol-tag">Not recommended</span>
+        </div>
+      </div>
+      <div class="sol-item">
+        <div class="sol-icon">🤖</div>
+        <div class="sol-body">
+          <h4>Let AI take over writing entirely</h4>
+          <p>Interesting argument but ignores how writing builds thinking skills.</p>
+          <div class="sol-who">Reed (Brookings, 2025)</div>
+          <span class="sol-tag">Not recommended</span>
+        </div>
+      </div>
+      <div class="sol-item">
+        <div class="sol-icon">🛡️</div>
+        <div class="sol-body">
+          <h4>Design AI-resistant assignments</h4>
+          <p>Focus on skills AI can't replicate — good starting point.</p>
+          <div class="sol-who">Gonsalves (2024)</div>
+          <span class="sol-tag">Good idea</span>
+        </div>
+      </div>
+      <div class="sol-item">
+        <div class="sol-icon">📚</div>
+        <div class="sol-body">
+          <h4>Teach students to use AI responsibly</h4>
+          <p>Necessary and realistic. Students need digital literacy for AI tools.</p>
+          <div class="sol-who">Aljuaid (2024)</div>
+          <span class="sol-tag">Recommended</span>
+        </div>
+      </div>
+      <div class="sol-item">
+        <div class="sol-icon">✅</div>
+        <div class="sol-body">
+          <h4>Add reflection checkpoints to AI assignments</h4>
+          <p>Require students to document how they used AI, what they changed, and why. Best practical solution from the research.</p>
+          <div class="sol-who">Xu et al. (2025)</div>
+          <span class="sol-tag best">★ Best solution</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 06 Takeaways -->
+  <div id="panel-takeaways" class="panel">
+    <div class="panel-header">
+      <h2>Key Takeaways</h2>
+      <span class="panel-tag">Conclusion</span>
+    </div>
+    <div style="border: 1px solid var(--rule); background: white;">
+      <div class="takeaway">
+        <div class="tk-num">1</div>
+        <div class="tk-text">AI is not going away, and pretending it doesn't exist isn't a solution.</div>
+      </div>
+      <div class="takeaway">
+        <div class="tk-num">2</div>
+        <div class="tk-text">The problem isn't that AI helps students write — it's that it does the <em>thinking</em> for them.</div>
+      </div>
+      <div class="takeaway">
+        <div class="tk-num">3</div>
+        <div class="tk-text">How <strong>dependent</strong> you are on AI matters more than how often you use it.</div>
+      </div>
+      <div class="takeaway">
+        <div class="tk-num">4</div>
+        <div class="tk-text">Writing instruction needs to be redesigned for the AI era — not to fight AI, but to work with it carefully.</div>
+      </div>
+      <div class="takeaway">
+        <div class="tk-num">5</div>
+        <div class="tk-text">Reflection and metacognitive support are the most research-backed tools we have right now.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 07 Sources -->
+  <div id="panel-sources" class="panel">
+    <div class="panel-header">
+      <h2>Works Cited</h2>
+      <span class="panel-tag">MLA Format</span>
+    </div>
+    <div style="border: 1px solid var(--rule); background: white; padding: 0 24px;">
+      <div class="source-item"><span class="source-author">Alibraheim, Elham A., et al.</span> "The Mediating Role of Generative AI Self-Regulation on Students' Critical Thinking and Problem-Solving." <em>Education Sciences</em>, vol. 14, no. 12, 2024.</div>
+      <div class="source-item"><span class="source-author">Aljuaid, Hind.</span> "The Impact of Artificial Intelligence Tools on Academic Writing Instruction in Higher Education: A Systematic Review." <em>Arab World English Journal</em>, Apr. 2024.</div>
+      <div class="source-item"><span class="source-author">Deep, Promethi Das, and Yixin Chen.</span> "The Role of AI in Academic Writing." <em>Societies</em>, vol. 15, no. 9, 2025.</div>
+      <div class="source-item"><span class="source-author">Gonsalves, Chahna.</span> "Generative AI's Impact on Critical Thinking: Revisiting Bloom's Taxonomy." <em>Journal of Marketing Education</em>, vol. 47, no. 1, 2024.</div>
+      <div class="source-item"><span class="source-author">Reed, Daniel A.</span> "AI Has Rendered Traditional Writing Skills Obsolete. Education Needs to Adapt." <em>Brookings Institution</em>, 30 May 2025.</div>
+      <div class="source-item"><span class="source-author">Wiley.</span> "AI Has Hurt Academic Integrity in College Courses but Can Also Enhance Learning." <em>Wiley Newsroom</em>, 29 July 2024.</div>
+      <div class="source-item"><span class="source-author">Xu, Xiaoqing, et al.</span> "Enhancing Self-Regulated Learning and Learning Experience in Generative AI Environments." <em>British Journal of Educational Technology</em>, vol. 56, no. 3, 2025.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function show(id) {
+    // hide all panels
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('visible'));
+    // deactivate all cards
+    document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+    // show target
+    document.getElementById('panel-' + id).classList.add('visible');
+    document.getElementById('card-' + id).classList.add('active');
+    // scroll to content
+    document.querySelector('.content-area').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+</script>
+</body>
+</html>
